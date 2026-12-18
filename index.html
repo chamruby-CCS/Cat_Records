@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/chamruby-CCS/Cat_Records/main/cat-icon.png">
+  <title>虎次郎 & 虎狛 健康紀錄</title>
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      /* 虎次郎預設：灰 + 淺黃點綴 */
+      --primary: #5c646d;
+      --primary-light: #eceff1;
+      --accent: #f5e6a3;
+      --accent-text: #4a3f10;
+    }
+
+    body.theme-koma {
+      --bg: #faf8f4;
+      /* 虎狛：卡其 + #c7e1d8 */
+      --primary: #9c825e;
+      --primary-light: #f3ede2;
+      --accent: #c7e1d8;
+      --accent-text: #1f3d35;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.5;
+      transition: background-color 0.25s ease;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 2px solid var(--accent);
+      padding: 14px 16px 12px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cat-tab {
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--primary-light);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--primary);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .stool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+      padding: 8px 14px;
+      border-radius: 14px;
+    }
+
+    .stool-sub {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: 700;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cal-nav-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      min-height: 68px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.selected {
+      background: var(--accent);
+      border-color: var(--primary);
+      border-width: 2px;
+    }
+
+    .cal-day {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .cal-weight {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 4px;
+      margin-top: 5px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-poop { background-color: #8b5a2b; }
+    .dot-vomit { background-color: #eab308; }
+    .dot-vet { background-color: #8b5cf6; }
+
+    .cal-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .record-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 6px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .record-date {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .record-badge {
+      background: var(--primary-light);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .meta-tag {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .record-summary {
+      font-size: 18px;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 20px;
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      z-index: 50;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="lock-screen" class="container" style="padding-top: 60px;">
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 14px;">🐾 虎次郎 & 虎狛 健康紀錄</div>
+      <input type="password" id="input-pw" placeholder="請輸入密碼" style="width: 100%; padding: 14px; font-size: 18px; border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 12px; text-align: center;">
+      <button class="submit-btn" id="btn-unlock" onclick="unlockApp()">解鎖進入</button>
+      <div id="pw-error" style="color: #dc2626; font-size: 15px; margin-top: 10px; display: none;">密碼錯誤，請再試一次</div>
+    </div>
+  </div>
+
+  <div id="app-main" style="display: none;">
+  <div class="header">
+    <div class="cat-tabs">
+      <button class="cat-tab active" id="tab-tiger" onclick="switchCat('虎次郎')">虎次郎</button>
+      <button class="cat-tab" id="tab-koma" onclick="switchCat('虎狛')">虎狛</button>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="mode-add" onclick="switchMode('add')">＋ 新增紀錄</button>
+      <button class="mode-tab" id="mode-list" onclick="switchMode('list')">📋 歷史紀錄</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 新增紀錄 -->
+    <div id="view-add" class="card">
+      <div class="form-group">
+        <label class="form-label" for="input-date">日期</label>
+        <input type="date" id="input-date">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">類別</label>
+        <div class="pill-grid" id="cat-pills"></div>
+      </div>
+
+      <div class="form-group" id="group-stool">
+        <label class="form-label">大便（布里斯托分類）</label>
+        <div class="pill-grid" id="stool-pills"></div>
+      </div>
+
+      <div class="form-group" id="group-weight" style="display: none;">
+        <label class="form-label" for="input-weight">體重 (kg)</label>
+        <input type="number" id="input-weight" step="0.05" min="0" placeholder="例如：4.55">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="input-summary">徵狀 / 事件摘要（選填）</label>
+        <textarea id="input-summary" placeholder="記錄嘔吐、食慾、用藥或其他觀察..."></textarea>
+      </div>
+
+      <button class="submit-btn" id="btn-submit" onclick="submitRecord()">儲存</button>
+    </div>
+
+    <!-- 歷史紀錄（月曆 + 當日詳情） -->
+    <div id="view-list" style="display: none;">
+      <div class="card" style="padding: 12px;">
+        <div class="cal-header">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
+          <div class="cal-title" id="cal-title">2026年12月</div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <div class="legend-item"><span class="cal-dot dot-poop"></span><span>大便</span></div>
+          <div class="legend-item"><span class="cal-dot dot-vomit"></span><span>嘔吐</span></div>
+          <div class="legend-item"><span class="cal-dot dot-vet"></span><span>睇醫生</span></div>
+        </div>
+      </div>
+      <div id="records-container"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已儲存！</div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      "大便", "體重", "嘔吐", "食慾", "睇醫生", "飲食調整", "其他"
+    ];
+    const STOOLS = [
+      { value: "第1級", sub: "硬球" },
+      { value: "第2級", sub: "塊狀硬" },
+      { value: "第3級", sub: "微裂條狀" },
+      { value: "第4級", sub: "正常" },
+      { value: "第5級", sub: "軟便勉強成形" },
+      { value: "第6級", sub: "糊狀/朱古力醬" },
+      { value: "第7級", sub: "水瀉" },
+      { value: "無排便", sub: "" }
+    ];
+
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycby9YWtpzRDV5PHMrG3MnQVRm5qXTnBL1rVjTLGHNp0QMsXvtpa0_AemSyj3NKwmbdDB/exec"; // 部署 Apps Script 後，將網址貼在引號內
+    let appPassword = localStorage.getItem("cat_health_pw") || "";
+
+    function showApp() {
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("app-main").style.display = "block";
+    }
+
+    function unlockApp() {
+      const pw = document.getElementById("input-pw").value;
+      const errEl = document.getElementById("pw-error");
+      const btn = document.getElementById("btn-unlock");
+      errEl.style.display = "none";
+
+      if (!GAS_API_URL) {
+        if (pw === "8888") {
+          appPassword = pw;
+          localStorage.setItem("cat_health_pw", pw);
+          showApp();
+        } else {
+          errEl.style.display = "block";
+        }
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "驗證中...";
+      fetch(`${GAS_API_URL}?action=verify&pw=${encodeURIComponent(pw)}`)
+        .then(r => r.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = "解鎖進入";
+          if (res.ok) {
+            appPassword = pw;
+            localStorage.setItem("cat_health_pw", pw);
+            showApp();
+          } else {
+            errEl.style.display = "block";
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.textContent = "解鎖進入";
+          errEl.style.display = "block";
+        });
+    }
+
+    let currentCat = "虎次郎";
+    let currentMode = "add";
+    let selectedCategory = "大便";
+    let selectedStool = "第4級";
+    let calYear = 2026;
+    let calMonth = 12;
+    let selectedDay = null;
+    let cache = { "虎次郎": null, "虎狛": null };
+
+    function setTodayDate() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const val = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      document.getElementById("input-date").value = val;
+    }
+
+    function updateConditionalFields() {
+      document.getElementById("group-stool").style.display = selectedCategory === "大便" ? "block" : "none";
+      document.getElementById("group-weight").style.display = selectedCategory === "體重" ? "block" : "none";
+    }
+
+    function renderPills() {
+      const catBox = document.getElementById("cat-pills");
+      catBox.innerHTML = CATEGORIES.map(c =>
+        `<button type="button" class="pill-btn ${c === selectedCategory ? "active" : ""}" onclick="selectCategory('${c}')">${c}</button>`
+      ).join("");
+
+      const stoolBox = document.getElementById("stool-pills");
+      stoolBox.innerHTML = STOOLS.map(s =>
+        `<button type="button" class="pill-btn stool-btn ${s.value === selectedStool ? "active" : ""}" onclick="selectStool('${s.value}')"><span>${s.value}</span>${s.sub ? `<span class="stool-sub">${s.sub}</span>` : ""}</button>`
+      ).join("");
+    }
+
+    function selectCategory(c) {
+      selectedCategory = c;
+      renderPills();
+      updateConditionalFields();
+    }
+
+    function selectStool(s) {
+      selectedStool = s;
+      renderPills();
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+      if (calMonth > 12) { calMonth = 1; calYear += 1; }
+      selectedDay = null;
+      renderRecords();
+    }
+
+    function selectDay(day) {
+      selectedDay = day;
+      renderRecords();
+    }
+
+    function switchCat(cat) {
+      currentCat = cat;
+      document.body.classList.toggle("theme-koma", cat === "虎狛");
+      document.getElementById("tab-tiger").classList.toggle("active", cat === "虎次郎");
+      document.getElementById("tab-koma").classList.toggle("active", cat === "虎狛");
+      if (currentMode === "list") {
+        loadRecords();
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("mode-add").classList.toggle("active", mode === "add");
+      document.getElementById("mode-list").classList.toggle("active", mode === "list");
+      document.getElementById("view-add").style.display = mode === "add" ? "block" : "none";
+      document.getElementById("view-list").style.display = mode === "list" ? "block" : "none";
+      if (mode === "list") {
+        loadRecords();
+      }
+    }
+
+    function loadRecords(force = false) {
+      const container = document.getElementById("records-container");
+      if (!force && cache[currentCat]) {
+        renderRecords();
+        return;
+      }
+      if (!GAS_API_URL) {
+        const mockData = {
+          "虎次郎": [
+            { date: "2026/12/13", category: "大便", stool: "第4級", weight: "", summary: "" },
+            { date: "2026/12/08", category: "嘔吐", stool: "第4級", weight: "", summary: "App 紀錄：吐毛" },
+            { date: "2026/10/22", category: "睇醫生", stool: "第4級", weight: "", summary: "因吞入異物照X光，晚上進行胃內窺鏡取出異物" }
+          ],
+          "虎狛": [
+            { date: "2026/12/07", category: "體重", stool: "第4級", weight: "3.45 kg", summary: "" },
+            { date: "2026/12/02 起", category: "大便", stool: "第4級", weight: "", summary: "12月2日之後大便皆為第4級" },
+            { date: "2026/10/17", category: "睇醫生", stool: "前段90% 第4級 / 後段10% 第5級", weight: "", summary: "第二次仍驗出三毛滴蟲，醫生建議共存" }
+          ]
+        };
+        cache[currentCat] = mockData[currentCat] || [];
+        renderRecords();
+        return;
+      }
+      container.innerHTML = `<div class="status-msg">載入 ${currentCat} 的紀錄中...</div>`;
+      fetch(`${GAS_API_URL}?action=getRecords&cat=${encodeURIComponent(currentCat)}&pw=${encodeURIComponent(appPassword)}`)
+        .then(r => r.json())
+        .then(res => {
+          if (!res.ok) throw new Error(res.error || "載入失敗");
+          cache[currentCat] = res.data;
+          renderRecords();
+        })
+        .catch(err => {
+          container.innerHTML = `<div class="status-msg">載入失敗：${err.message}</div>`;
+        });
+    }
+
+    function renderRecords() {
+      document.getElementById("cal-title").textContent = `${calYear}年${calMonth}月`;
+      const list = cache[currentCat] || [];
+      const dayMap = {};
+
+      list.forEach(r => {
+        const m = String(r.date || "").match(/(202\d)\/(\d{1,2})\/(\d{1,2})/);
+        if (m && parseInt(m[1], 10) === calYear && parseInt(m[2], 10) === calMonth) {
+          const d = parseInt(m[3], 10);
+          if (!dayMap[d]) dayMap[d] = [];
+          dayMap[d].push(r);
+        }
+      });
+
+      const firstDay = new Date(calYear, calMonth - 1, 1).getDay();
+      const offset = (firstDay + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+
+      let gridHtml = "";
+      for (let i = 0; i < offset; i++) {
+        gridHtml += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const recs = dayMap[d] || [];
+        let weightStr = "";
+        let hasPoop = false;
+        let hasVomit = false;
+        let hasVet = false;
+
+        recs.forEach(r => {
+          if (r.weight && !weightStr) {
+            weightStr = r.weight.replace(/\s*kg/i, "");
+          }
+          if (r.category === "大便") hasPoop = true;
+          if (r.category === "嘔吐") hasVomit = true;
+          if (r.category === "睇醫生") hasVet = true;
+        });
+
+        let dots = "";
+        if (hasPoop) dots += `<span class="cal-dot dot-poop"></span>`;
+        if (hasVomit) dots += `<span class="cal-dot dot-vomit"></span>`;
+        if (hasVet) dots += `<span class="cal-dot dot-vet"></span>`;
+
+        const isSel = selectedDay === d ? "selected" : "";
+        gridHtml += `
+          <div class="cal-cell ${isSel}" onclick="selectDay(${d})">
+            <div class="cal-day">${d}</div>
+            ${weightStr ? `<div class="cal-weight">${escapeHtml(weightStr)}</div>` : ""}
+            ${dots ? `<div class="cal-dots">${dots}</div>` : ""}
+          </div>`;
+      }
+      document.getElementById("cal-grid").innerHTML = gridHtml;
+
+      const container = document.getElementById("records-container");
+      if (!selectedDay) {
+        container.innerHTML = `<div class="status-msg">點選上方月曆日期查看當日詳情</div>`;
+        return;
+      }
+
+      const dayRecs = dayMap[selectedDay] || [];
+      if (dayRecs.length === 0) {
+        container.innerHTML = `<div class="status-msg">${calYear}/${calMonth}/${selectedDay} 無紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = dayRecs.map(r => `
+        <div class="record-card">
+          <div class="record-top">
+            <span class="record-date">${escapeHtml(r.date)}</span>
+            <span class="record-badge">${escapeHtml(r.category)}</span>
+          </div>
+          <div class="record-meta">
+            ${r.stool ? `<span class="meta-tag">大便：${escapeHtml(r.stool)}</span>` : ""}
+            ${r.weight ? `<span class="meta-tag">體重：${escapeHtml(r.weight)}</span>` : ""}
+          </div>
+          ${r.summary ? `<div class="record-summary">${escapeHtml(r.summary)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function submitRecord() {
+      const dtVal = document.getElementById("input-date").value;
+      const formattedDate = dtVal ? dtVal.replace(/-/g, "/") : "";
+      const stoolVal = selectedCategory === "大便" ? selectedStool : "第4級";
+      const weight = selectedCategory === "體重" ? document.getElementById("input-weight").value : "";
+      const summary = document.getElementById("input-summary").value;
+
+      const btn = document.getElementById("btn-submit");
+      btn.disabled = true;
+      btn.textContent = "儲存中...";
+
+      if (!GAS_API_URL) {
+        const newRec = {
+          date: formattedDate,
+          category: selectedCategory,
+          stool: stoolVal,
+          weight: weight ? (weight + " kg") : "",
+          summary: summary
+        };
+        if (!cache[currentCat]) cache[currentCat] = [];
+        cache[currentCat].unshift(newRec);
+        btn.disabled = false;
+        btn.textContent = "儲存";
+        document.getElementById("input-weight").value = "";
+        document.getElementById("input-summary").value = "";
+        if (appPassword) {
+      showApp();
+    }
+    setTodayDate();
+        showToast(`（本機預覽）已加入「${currentCat}」！`);
+        return;
+      }
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          pw: appPassword,
+          cat: currentCat,
+          date: formattedDate,
+          category: selectedCategory,
+          stool: stoolVal,
+          weight: weight,
+          summary: summary
+        })
+      })
+        .then(r => r.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = "儲存";
+          if (!res.ok) throw new Error(res.error || "儲存失敗");
+          document.getElementById("input-weight").value = "";
+          document.getElementById("input-summary").value = "";
+          setTodayDate();
+          if (cache[currentCat]) {
+            cache[currentCat].unshift(res.record);
+          }
+          showToast(`已儲存到「${currentCat}」！`);
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = "儲存";
+          alert("儲存失敗：" + err.message);
+        });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    if (appPassword) {
+      showApp();
+    }
+    setTodayDate();
+    renderPills();
+    updateConditionalFields();
+  </script>
+</body>
+</html>
