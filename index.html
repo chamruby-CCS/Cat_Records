@@ -795,19 +795,16 @@
         return;
       }
 
-      fetch(GAS_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          pw: appPassword,
-          cat: currentCat,
-          date: formattedDate,
-          category: selectedCategory,
-          stool: stoolVal,
-          weight: weight,
-          summary: summary
-        })
-      })
+      const payloadStr = JSON.stringify({
+        pw: appPassword,
+        cat: currentCat,
+        date: formattedDate,
+        category: selectedCategory,
+        stool: stoolVal,
+        weight: weight,
+        summary: summary
+      });
+      fetch(`${GAS_API_URL}?action=addRecord&payload=${encodeURIComponent(payloadStr)}`)
         .then(r => r.json())
         .then(res => {
           btn.disabled = false;
