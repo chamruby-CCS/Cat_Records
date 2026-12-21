@@ -523,6 +523,34 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycby9YWtpzRDV5PHMrG3MnQVRm5qXTnBL1rVjTLGHNp0QMsXvtpa0_AemSyj3NKwmbdDB/exec"; // 部署 Apps Script 後，將網址貼在引號內
     let appPassword = localStorage.getItem("cat_health_pw") || "";
 
+    function callGas(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "gas_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("連線逾時，請稍後再試"));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = data => {
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("無法連線到試算表"));
+        };
+        script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cbName;
+        document.body.appendChild(script);
+      });
+    }
+
     function showApp() {
       document.getElementById("lock-screen").style.display = "none";
       document.getElementById("app-main").style.display = "block";
@@ -547,8 +575,7 @@
 
       btn.disabled = true;
       btn.textContent = "驗證中...";
-      fetch(`${GAS_API_URL}?action=verify&pw=${encodeURIComponent(pw)}`)
-        .then(r => r.json())
+      callGas(`${GAS_API_URL}?action=verify&pw=${encodeURIComponent(pw)}`)
         .then(res => {
           btn.disabled = false;
           btn.textContent = "解鎖進入";
@@ -669,8 +696,7 @@
         return;
       }
       container.innerHTML = `<div class="status-msg">載入 ${currentCat} 的紀錄中...</div>`;
-      fetch(`${GAS_API_URL}?action=getRecords&cat=${encodeURIComponent(currentCat)}&pw=${encodeURIComponent(appPassword)}`)
-        .then(r => r.json())
+      callGas(`${GAS_API_URL}?action=getRecords&cat=${encodeURIComponent(currentCat)}&pw=${encodeURIComponent(appPassword)}`)
         .then(res => {
           if (!res.ok) throw new Error(res.error || "載入失敗");
           cache[currentCat] = res.data;
@@ -812,8 +838,7 @@
         summary: summary
       });
       const url = `${GAS_API_URL}?action=addRecord&payload=${encodeURIComponent(payloadStr)}`;
-      fetch(url)
-        .then(r => r.json())
+      callGas(url)
         .then(res => {
           btn.disabled = false;
           btn.textContent = "儲存";
@@ -827,23 +852,6 @@
           showToast(`已儲存到「${currentCat}」！`);
         })
         .catch(err => {
-          if (String(err.message || err).includes("Load failed")) {
-            fetch(url, { mode: "no-cors" })
-              .then(() => {
-                btn.disabled = false;
-                btn.textContent = "儲存";
-                document.getElementById("input-weight").value = "";
-                document.getElementById("input-summary").value = "";
-                setTodayDate();
-                showToast(`已送出儲存到「${currentCat}」！`);
-              })
-              .catch(e2 => {
-                btn.disabled = false;
-                btn.textContent = "儲存";
-                alert("儲存失敗：" + e2.message);
-              });
-            return;
-          }
           btn.disabled = false;
           btn.textContent = "儲存";
           alert("儲存失敗：" + err.message);
