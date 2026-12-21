@@ -677,6 +677,13 @@
           renderRecords();
         })
         .catch(err => {
+          if (String(err.message || err).includes("密碼錯誤")) {
+            localStorage.removeItem("cat_health_pw");
+            appPassword = "";
+            document.getElementById("app-main").style.display = "none";
+            document.getElementById("lock-screen").style.display = "block";
+            return;
+          }
           container.innerHTML = `<div class="status-msg">載入失敗：${err.message}</div>`;
         });
     }
