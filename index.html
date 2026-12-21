@@ -804,7 +804,8 @@
         weight: weight,
         summary: summary
       });
-      fetch(`${GAS_API_URL}?action=addRecord&payload=${encodeURIComponent(payloadStr)}`)
+      const url = `${GAS_API_URL}?action=addRecord&payload=${encodeURIComponent(payloadStr)}`;
+      fetch(url)
         .then(r => r.json())
         .then(res => {
           btn.disabled = false;
@@ -819,6 +820,23 @@
           showToast(`已儲存到「${currentCat}」！`);
         })
         .catch(err => {
+          if (String(err.message || err).includes("Load failed")) {
+            fetch(url, { mode: "no-cors" })
+              .then(() => {
+                btn.disabled = false;
+                btn.textContent = "儲存";
+                document.getElementById("input-weight").value = "";
+                document.getElementById("input-summary").value = "";
+                setTodayDate();
+                showToast(`已送出儲存到「${currentCat}」！`);
+              })
+              .catch(e2 => {
+                btn.disabled = false;
+                btn.textContent = "儲存";
+                alert("儲存失敗：" + e2.message);
+              });
+            return;
+          }
           btn.disabled = false;
           btn.textContent = "儲存";
           alert("儲存失敗：" + err.message);
